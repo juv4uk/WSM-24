@@ -1,0 +1,39 @@
+name: Сторінка годинника
+
+on:
+  push:
+    branches: [main]
+    paths: ["hodynnyk/**", ".github/workflows/storinka.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: storinka
+  cancel-in-progress: false
+
+jobs:
+  vyklasty:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.vyklad.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Креслення відповідає викладеним файлам
+        run: |
+          python3 -X utf8 hodynnyk/nakreslyty.py
+          git diff --exit-code -- hodynnyk
+      - name: Взяти лише годинник
+        run: mkdir sait && cp hodynnyk/index.html hodynnyk/tsyferblat.svg LICENSE sait/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sait
+      - id: vyklad
+        uses: actions/deploy-pages@v4
