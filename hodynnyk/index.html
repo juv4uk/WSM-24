@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WSM-24: годинник-мапа</title>
+<meta name="author" content="AHAPXICT">
+<meta name="description" content="Годинник, у якому обертається Земля: 12 і Сонце вгорі, і кожне місце стоїть навпроти свого часу. Задум AHAPXICT.">
 <!-- SPDX-License-Identifier: LicenseRef-VOLNOSTI -->
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#f6f5f1;color:#161616;font:17px/1.45 "Segoe UI",Ubuntu,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
-svg{width:min(94vw,calc(100vh - 170px));min-width:300px;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+svg{width:min(94vw,calc(100vh - 212px));min-width:300px;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
 #chas{font-size:21px;font-variant-numeric:tabular-nums;text-align:center;min-height:2.9em;margin:0}
 #chas small{display:block;font-size:15px;color:#55595c}
 button{font:inherit;padding:8px 18px;border:2px solid #161616;background:none;color:inherit;border-radius:6px;cursor:pointer}
+footer{font-size:15px;color:#55595c}footer a{color:inherit;text-underline-offset:3px}footer a:hover{color:#b00000}
 button:hover{background:#161616;color:#f6f5f1}
 button:focus-visible{outline:3px solid #b00000;outline-offset:2px}
 </style>
@@ -35,6 +38,7 @@ button:focus-visible{outline:3px solid #b00000;outline-offset:2px}
 </svg>
 <p id="chas" aria-live="off"></p>
 <button id="doba" type="button">Пробігти добу</button>
+<footer>Задум <a href="https://github.com/juv4uk">AHAPXICT</a> · <a href="https://github.com/juv4uk/pravda/blob/master/VOLNOSTI.md">ВОЛЬНОСТІ</a> · <a href="https://github.com/juv4uk/WSM-24">Як це зроблено</a></footer>
 <script>
 const S=2.176470588235294,R=370,rad=Math.PI/180,$=i=>document.getElementById(i);
 let misce={nazva:'Київ',lon:30.52,poyas:'Europe/Kyiv'},bih=null;
