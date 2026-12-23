@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-VOLNOSTI
-"""Креслить годинник WSM-24: мапа обертається, Сонце і цифра 12 стоять угорі.
+"""Креслить годинник WSM-24: Земля стоїть, стрілка показує час за Гринвічем.
 
 Запуск: python -X utf8 hodynnyk/nakreslyty.py
 Однаковий вхід дає однаковий вихід.
@@ -73,18 +73,18 @@ def malunok(rukh=""):
 <circle r="{R}" fill="#b4c1cb"/>
 <g clip-path="url(#kolo)">
 <g id="mapa"><path id="sukhodil" fill="#778a5c" fill-rule="evenodd" d="{sukhodil()}"/>{sitka()}<circle id="kyiv" cx="{kx:.1f}" cy="{ky:.1f}" r="6" fill="#d7143a" stroke="#fff" stroke-width="2"/></g>
-<path id="nich" fill="#0b1630" fill-opacity=".38" fill-rule="evenodd"/>
+<path id="nich" display="none" fill="#0b1630" fill-opacity=".38" fill-rule="evenodd"/>
 </g>
 <circle r="{R}" fill="none" stroke="#111" stroke-width="1.5"/>
 {shkala()}
-<path d="M0 0V-{R}" stroke="#111" stroke-width="4"/>
-<circle id="sonce" cy="{-90 * S:.1f}" r="13" fill="#ffc53d" stroke="#8a5a00" stroke-width="2"/>
+<path id="strilka" d="M0 0V-{R}" stroke="#111" stroke-width="5"/>
+<circle id="sonce" display="none" cy="{-90 * S:.1f}" r="13" fill="#ffc53d" stroke="#8a5a00" stroke-width="2"/>
 <circle r="9" fill="#fff" stroke="#111" stroke-width="3"/>
 </svg>'''
 
 
 if __name__ == "__main__":
-    rukh = ("@media (prefers-reduced-motion:no-preference){#mapa{animation:doba 96s linear infinite}"
+    rukh = ("@media (prefers-reduced-motion:no-preference){#strilka{animation:doba 96s linear infinite}"
             "@keyframes doba{to{transform:rotate(360deg)}}}")
     (TUT / "tsyferblat.svg").write_text(malunok(rukh) + "\n", encoding="utf-8", newline="\n")
     zrazok = (TUT / "zrazok.html").read_text(encoding="utf-8")

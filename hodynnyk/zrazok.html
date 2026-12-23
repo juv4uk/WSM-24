@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>WSM-24: годинник-мапа</title>
 <meta name="author" content="AHAPXICT">
-<meta name="description" content="Годинник, у якому обертається Земля: 12 і Сонце вгорі, і кожне місце стоїть навпроти свого часу. Задум AHAPXICT.">
+<meta name="description" content="Годинник, у якому циферблат є мапою світу: 12 угорі, Південний полюс посередині, стрілка показує час за Гринвічем. Задум AHAPXICT.">
 <!-- SPDX-License-Identifier: LicenseRef-VOLNOSTI -->
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#f6f5f1;color:#161616;font:17px/1.45 "Segoe UI",Ubuntu,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
-svg{width:min(94vw,calc(100vh - 212px));min-width:300px;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
-#chas{font-size:21px;font-variant-numeric:tabular-nums;text-align:center;min-height:2.9em;margin:0}
+svg{width:min(94vw,calc(100vh - 232px));min-width:300px;height:auto;display:block;cursor:crosshair;touch-action:manipulation}
+#chas{font-size:21px;font-variant-numeric:tabular-nums;text-align:center;min-height:3.6em;margin:0}
 #chas small{display:block;font-size:15px;color:#55595c}
 button{font:inherit;padding:8px 18px;border:2px solid #161616;background:none;color:inherit;border-radius:6px;cursor:pointer}
+#knopky{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 footer{font-size:15px;color:#55595c}footer a{color:inherit;text-underline-offset:3px}footer a:hover{color:#b00000}
 button:hover{background:#161616;color:#f6f5f1}
 button:focus-visible{outline:3px solid #b00000;outline-offset:2px}
@@ -22,11 +23,11 @@ button:focus-visible{outline:3px solid #b00000;outline-offset:2px}
 <body>
 <!--MALUNOK-->
 <p id="chas" aria-live="off"></p>
-<button id="doba" type="button">Пробігти добу</button>
+<div id="knopky"><button id="doba" type="button">Пробігти добу</button> <button id="zemlia" type="button">Обертати Землю</button></div>
 <footer>Задум <a href="https://github.com/juv4uk">AHAPXICT</a> · <a href="https://github.com/juv4uk/pravda/blob/master/VOLNOSTI.md">ВОЛЬНОСТІ</a> · <a href="https://github.com/juv4uk/WSM-24">Як це зроблено</a></footer>
 <script>
 const S=/*S*/0,R=/*R*/0,rad=Math.PI/180,$=i=>document.getElementById(i);
-let misce={nazva:'Київ',lon:30.52,poyas:'Europe/Kyiv'},bih=null;
+let misce={nazva:'Київ',lon:30.52,poyas:'Europe/Kyiv'},bih=null,zemlia=false;
 const dva=n=>String(n).padStart(2,'0');
 const hhmm=h=>{const m=Math.floor(((h%24+24)%24)*60+1e-6);return dva(Math.floor(m/60))+':'+dva(m%60)};
 const svitovyi=d=>d.getUTCHours()+d.getUTCMinutes()/60+(d.getUTCSeconds()+d.getUTCMilliseconds()/1000)/3600;
@@ -37,17 +38,21 @@ function tin(sh){const s=Math.abs(sh)<.05?.05:sh;let t='';for(let k=0;k<=180;k++
  return t+'Z'+(s<0?`M0 -${R+60}A${R+60} ${R+60} 0 1 1 -.1 -${R+60}Z`:'')}
 function pokazhy(d){
  const h=svitovyi(d),sh=skhylennia(d);
- $('mapa').setAttribute('transform',`rotate(${h*15})`);
+ // Земля стоїть: стрілка йде від 00 унизу. Земля обертається: стрілка вказує на Сонце вгорі.
+ $('mapa').setAttribute('transform',`rotate(${zemlia?h*15:0})`);
+ $('strilka').setAttribute('transform',`rotate(${zemlia?0:h*15+180})`);
+ for(const i of ['sonce','nich'])$(i).setAttribute('display',zemlia?'inline':'none');
  $('sonce').setAttribute('cy',-(90+sh)*S);
  $('nich').setAttribute('d',tin(sh));
  let hod='';
  if(misce.poyas){try{hod=' · на годиннику '+d.toLocaleTimeString('uk-UA',{timeZone:misce.poyas,hour:'2-digit',minute:'2-digit'})}catch(e){}}
- $('chas').innerHTML=`${misce.nazva}: за Сонцем <b>${hhmm(h+misce.lon/15)}</b>${hod}<small>Світовий час ${hhmm(h)}. Торкнися мапи, щоб дізнатися час у тому місці.</small>`}
+ $('chas').innerHTML=`За Гринвічем <b>${hhmm(h)}</b><small>${misce.nazva}: за Сонцем ${hhmm(h+misce.lon/15)}${hod}</small><small>Торкнися мапи, щоб дізнатися час у тому місці.</small>`}
 function krok(t){
  if(bih){const m=(t-bih.t)/24000;if(m>=1){bih=null;$('doba').textContent='Пробігти добу'}else{pokazhy(new Date(bih.d+m*864e5));requestAnimationFrame(krok);return}}
  pokazhy(new Date())}
 $('doba').onclick=()=>{if(bih){bih=null;$('doba').textContent='Пробігти добу';pokazhy(new Date());return}
  bih={t:performance.now(),d:Date.now()};$('doba').textContent='До теперішнього часу';requestAnimationFrame(krok)};
+$('zemlia').onclick=()=>{zemlia=!zemlia;$('zemlia').textContent=zemlia?'Спинити Землю':'Обертати Землю';if(!bih)pokazhy(new Date())};
 document.querySelector('svg').addEventListener('click',e=>{
  const g=$('mapa'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse()),r=Math.hypot(p.x,p.y);
  if(r>R)return;
