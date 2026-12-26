@@ -7,8 +7,13 @@
 (defn xyz->radec
   [{:keys [x y z]}]
 
-  {:ra  (Math/atan2 y x)
-   :dec (Math/asin z)})
+  ;; z одиничного вектора після множення й додавання може вийти за межі
+  ;; [-1, 1] на кілька молодших розрядів (1.0000000000000002). Math/asin на
+  ;; такому вході дає NaN, і далі весь контур стає NaN — тому обмежуємо z.
+  (let [z (max -1.0 (min 1.0 z))]
+
+    {:ra  (Math/atan2 y x)
+     :dec (Math/asin z)}))
 
 ;; ==========================================
 ;; Полярна рівнопроміжна
@@ -42,13 +47,20 @@
 (defn stereographic
   [{:keys [ra dec]}]
 
-  (let [k (/ 1.0
-             (- 1.0 (Math/sin dec)))]
+  ;; На північному полюсі (dec = π/2) sin dec = 1, знаменник 0 — проєкція
+  ;; туди не існує. Раніше тут було ##Inf і ##NaN; тепер кажемо прямо.
+  (let [denom (- 1.0 (Math/sin dec))]
 
-    {:x (* k
-           (Math/cos dec)
-           (Math/cos ra))
+    (when (zero? denom)
+      (throw (ex-info "Стереографічна проєкція не визначена на північному полюсі (dec = π/2)."
+                      {:dec dec})))
 
-     :y (* k
-           (Math/cos dec)
-           (Math/sin ra))}))
+    (let [k (/ 1.0 denom)]
+
+      {:x (* k
+             (Math/cos dec)
+             (Math/cos ra))
+
+       :y (* k
+             (Math/cos dec)
+             (Math/sin ra))})))

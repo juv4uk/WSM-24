@@ -14,6 +14,9 @@
 (defn normalize
   [v]
   (let [l (length v)]
+    (when (zero? l)
+      (throw (ex-info "Нульовий вектор не має напрямку: normalize не визначений."
+                      {:vector v})))
     (vec3
       (/ (:x v) l)
       (/ (:y v) l)
