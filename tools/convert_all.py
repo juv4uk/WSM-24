@@ -16,12 +16,12 @@ def main():
     src_dir = sys.argv[1] if len(sys.argv) > 1 else "resources/eggs/edge_data"
     out_path = sys.argv[2] if len(sys.argv) > 2 else "mylisp/eggs-data.my"
     files = sorted(glob.glob(os.path.join(src_dir, "*.bmp.csv")))
-    with open(out_path, "w") as out:
+    with open(out_path, "w", encoding="utf-8") as out:
         out.write(";; derived: do not edit. source: resources/eggs/edge_data/\n")
         out.write("(def eggs\n  (list\n")
         names = []
         for i, f in enumerate(files):
-            pts = [l.split(",") for l in open(f).read().splitlines() if l.strip()]
+            pts = [l.split(",") for l in open(f, encoding="utf-8").read().splitlines() if l.strip()]
             step = max(1, len(pts) // 128)
             sel = pts[::step][:128]
             name = os.path.basename(f).replace(".bmp.csv", "")
