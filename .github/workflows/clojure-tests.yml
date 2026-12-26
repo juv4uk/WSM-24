@@ -39,8 +39,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clojure
 
-      - name: Проби egg.compare-test
+      - name: Проби Clojure (усі *_test.clj у test/)
         run: |
           set -euo pipefail
           clj="$(command -v clojure1.11 || command -v clojure)"
-          "$clj" -cp src:test -e "(require 'clojure.test 'egg.compare-test) (let [r (clojure.test/run-tests 'egg.compare-test)] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))"
+          "$clj" -cp src:test -e "(require '[clojure.test :as t] '[clojure.string :as s]) (let [files (->> (file-seq (java.io.File. \"test\")) (filter #(and (.isFile %) (s/ends-with? (.getName %) \"_test.clj\"))) (sort-by #(.getPath %))) nss (mapv #(-> (.getPath %) (subs (inc (count \"test\"))) (s/replace #\"\\.clj$\" \"\") (s/replace \"/\" \".\") (s/replace \"_\" \"-\") symbol) files)] (when (empty? nss) (throw (ex-info \"не знайдено жодного *_test.clj\" {}))) (println :proby nss) (doseq [n nss] (require n)) (let [r (apply t/run-tests nss)] (println r) (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1))))"

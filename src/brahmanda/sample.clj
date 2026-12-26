@@ -19,4 +19,4 @@
 
        c/xyz->radec
 
-       p/south-polar-equidistant))))
+       p/south-polar))))
