@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
+name: Проби Clojure
+
+# Проби test/egg/compare_test.clj досі не запускав жоден workflow: storinka.yml
+# лише малює циферблат. Цей прогін виконує їх і падає, щойно проба не пройшла
+# або не завершилася за 10 хвилин (так було зі старим resample: nth по lazy-seq
+# у циклі робив роботу кубічною на 8760 точках контуру).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "test/**"
+      - "deps.edn"
+      - ".github/workflows/clojure-tests.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "test/**"
+      - "deps.edn"
+      - ".github/workflows/clojure-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proby:
+    name: Проби egg.compare-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Clojure зі сховища пакунків
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clojure
+
+      - name: Проби egg.compare-test
+        run: |
+          set -euo pipefail
+          clj="$(command -v clojure1.11 || command -v clojure)"
+          "$clj" -cp src:test -e "(require 'clojure.test 'egg.compare-test) (let [r (clojure.test/run-tests 'egg.compare-test)] (System/exit (if (zero? (+ (:fail r) (:error r))) 0 1)))"

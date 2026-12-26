@@ -46,28 +46,40 @@
                 0.0 (range 1 (inc cnt)))))
 
 (defn resample
-  "Resample a closed polygon to n points at equal arc length."
+  "Resample a closed polygon to n points at equal arc length.
+
+  Точки й накопичені довжини беруться векторами, а індекс сегмента для
+  кожної вихідної точки шукається двійковим пошуком у cum. Раніше цикл
+  `(loop [j 1] ... (nth cum j))` ішов по lazy-seq від початку на кожному
+  кроці: сума O(j^2) на точку, а на справжньому контурі (8760 точок,
+  512 вихідних) — кубічна робота, яка не завершувалася (проба
+  full-pipeline-smoke). Результат той самий: найменший j >= 1, де
+  cum[j] >= target."
   ([points] (resample points 512))
   ([points n]
    {:pre [(> (count points) 1) (pos? n)]}
-   (let [cnt (count points)
-        cum (cumulative-lengths points)
-        per (last cum)
-        step (/ per n)]
-    (when (pos? per)
-      (mapv (fn [k]
-              (let [target (* k step)
-                    j (loop [j 1]
-                        (if (>= (nth cum j) target)
-                          j
-                          (recur (inc j))))
-                    t (/ (- target (nth cum (dec j)))
-                         (- (nth cum j) (nth cum (dec j))))
-                    [x1 y1] (nth points (mod (dec j) cnt))
-                    [x2 y2] (nth points (mod j cnt))]
-                [(+ x1 (* t (- x2 x1)))
-                 (+ y1 (* t (- y2 y1)))]))
-            (range n))))))
+   (let [pts (vec points)
+         cnt (count pts)
+         cum (vec (cumulative-lengths pts))
+         per (peek cum)
+         step (/ per n)]
+     (when (pos? per)
+       (mapv (fn [k]
+               (let [target (* k step)
+                     j (loop [lo 1 hi cnt]
+                         (if (>= lo hi)
+                           lo
+                           (let [mid (quot (+ lo hi) 2)]
+                             (if (>= (nth cum mid) target)
+                               (recur lo mid)
+                               (recur (inc mid) hi)))))
+                     t (/ (- target (nth cum (dec j)))
+                          (- (nth cum j) (nth cum (dec j))))
+                     [x1 y1] (nth pts (mod (dec j) cnt))
+                     [x2 y2] (nth pts (mod j cnt))]
+                 [(+ x1 (* t (- x2 x1)))
+                  (+ y1 (* t (- y2 y1)))]))
+             (range n))))))
 
 ;; ---------------------------------------------------------------- distance
 
