@@ -34,7 +34,8 @@ def main() -> None:
         f";; sha256 {sha}\n"
         f";; points: {len(pts)}\n"
         f"(def {name}\n"
-        f"  (quote (\n  {body})))\n"
+        f"  (quote (\n  {body})))\n",
+        encoding="utf-8",
     )
     print(f"{out}: {len(pts)} points from {Path(src).name}")
 
